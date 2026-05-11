@@ -1,18 +1,11 @@
-# Oslobygg KF · Helpdesk
+# Scenara
 
-Internt helpdesk- og driftsverktøy bygget for Oslobygg KF — én app for IT-drift, nettverk, deploy og inventar.
+**Scenara** er en AI-drevet plattform for å lage interaktive læringshistorier.
+Velg karakter og scene, skriv et manus med hjelp fra AI, og bygg forgrenede
+dialoger — alt på minutter. Publisér som SCORM, embed eller delbar lenke.
 
-## Funksjoner
-
-- **Dashboard** — siste aktivitet, åpne saker, SLA-frister og hurtigvalg.
-- **Saker (helpdesk)** — kategoriserte saker med prioritet, status, SLA, kommentarer og kobling til ressurser.
-- **Inventar** — fullt CMDB-lite: laptops, telefoner, switcher, AP-er m.m. med S/N, MAC, IP, lokasjon, garanti og tildeling til ansatt.
-- **Strekkode-skanner** — skann med kamera (mobil/PC) eller USB-skanner. Støtter QR, Code 128/39, EAN, UPC, Data Matrix, PDF417. Slå opp eller registrer ressurser direkte.
-- **Nettverk** — HEAD-tilgjengelighet, DNS-oppslag (A/AAAA/CNAME/MX/TXT/NS/SRV) og info om klienten. Hurtigtester for vanlige Oslobygg-tjenester.
-- **Vercel-deploy** — oversikt over prosjekter og siste deploys (produksjon/preview), status og commit-info via Vercel API.
-- **Kunnskapsbase** — SOP-er og rutiner med kategori, tags og søk.
-- **Ansatte** — register med tildelte ressurser.
-- **Innstillinger** — Vercel-token, varslingsadresse, eksport/import av all data.
+> Dette er en MVP under utvikling. Funksjoner rulles ut i faser; se status
+> nederst.
 
 ## Komme i gang
 
@@ -21,37 +14,72 @@ npm install
 npm run dev
 ```
 
-Åpne <http://localhost:3000>. Første gang lastes det inn demo-data (saker, inventar, ansatte, KB-artikler).
+Åpne <http://localhost:3000>. Første gang blir du sendt til `/login` — bruk
+hvilken som helst e-postadresse. Profilen og historiene dine lagres lokalt i
+nettleserens `localStorage` under nøkkelen `scenara::v1`.
 
-## Vercel-deploy
+## Tech stack
 
-Appen er klargjort for Vercel:
+- **Next.js 14** (App Router) + **TypeScript**
+- **Tailwind CSS** + egne komponentklasser (shadcn/ui klargjøres i Fase 2)
+- **Zustand** med `persist`-middleware for state og lokal lagring
+- **React Flow** — node-basert manus-editor (Fase 2)
+- **React Three Fiber / Three.js** — 3D-karakterer (Fase 3)
+- **Web Speech API + OpenAI TTS** — stemmegenerering (Fase 3)
+- **Prisma + SQLite** og **NextAuth** — vedvarende lagring og innlogging
+  (planlagt for Fase 2/4)
 
-```bash
-vercel deploy
-```
+## Faser
 
-Eller koble GitHub-repo til Vercel — `next build` brukes automatisk. Sett valgfritt `VERCEL_TOKEN` og `VERCEL_TEAM_ID` som miljøvariabler om du vil at deploy-panelet skal fungere uten å lagre token i nettleseren.
+### ✅ Fase 1 — Fundament (denne utgaven)
 
-## Strekkode-skanner
+- Innlogging og brukerkonto (lokal MVP-auth, klargjort for NextAuth)
+- Dashboard med historieoversikt, filter, søk, kopier/slett
+- Tre-stegs forfattingsflyt: **Scene → Manus → Animer** med forhåndsvisning
+- Norsk som standardspråk, engelsk tilgjengelig fra topplinjen
+- Mobilresponsivt layout, lys/mørk modus
 
-- Kameratilgang krever HTTPS (eller `localhost`).
-- På mobil velger appen automatisk bakkamera om mulig.
-- USB-skannere fungerer rett i tekstfeltet i `/skanner` — koden sendes som tastetrykk + Enter.
+### ⏳ Fase 2 — Story Builder
 
-## Datamodell
+- Egen bakgrunnsopplasting, utvidet karakterbibliotek
+- OpenAI TTS + mikrofonopptak
+- Node-basert editor (Dialogue / Response / Hotspot / Poster)
 
-All data lagres lokalt i nettleserens `localStorage` under `obhd::*`. Bruk Innstillinger → Eksport for å sikkerhetskopiere, eller Import for å gjenopprette.
+### ⏳ Fase 3 — AI og animasjon
 
-## Stack
+- AI-copilot for dialogforslag
+- Gester og uttrykk per node
+- Forhåndsvisning med 3D-karakter og stemme
 
-- Next.js 14 (App Router)
-- React 18 + TypeScript
-- Tailwind CSS
-- @zxing/browser for strekkode-skanning
-- Vercel REST API for deploy-oversikt
-- Google DNS-over-HTTPS for DNS-oppslag
+### ⏳ Fase 4 — Spiller og deling
+
+- Standalone spiller på `/play/[id]`
+- Offentlig URL, iframe-embed, SCORM-eksport
+- Auto-oversettelse
+
+### ⏳ Fase 5 — Bonus
+
+- Analytics, xAPI, scenario-maler
+
+## Visuell identitet
+
+- **Navn:** Scenara
+- **Palett:** brand-violet (`#7c3aed`) som primær, mint (`#10b981`) som aksent,
+  slate som nøytral
+- **Tone:** rolig, profesjonell, vennlig — myke kort, gradienter og runde
+  hjørner
+
+## Datamodell (MVP)
+
+Alt lagres i `localStorage`:
+
+- `user` — `{ id, email, name }`
+- `stories[]` — `{ id, title, description, status, locale, scene, script,
+  animate, createdAt, updatedAt }`
+- `locale` — `"nb" | "en"`
+
+Se `lib/types.ts` for fullstendige typer.
 
 ## Branch
 
-Utvikles på `claude/oslobygg-helpdesk-tool-Jkv7C`.
+Utvikles på `claude/ai-course-platform-mvp-nfMQY`.

@@ -1,95 +1,163 @@
-export type Priority = "lav" | "normal" | "hoy" | "kritisk";
-export type TicketStatus = "ny" | "pagar" | "venter" | "lost" | "lukket";
-export type TicketCategory =
-  | "nettverk"
-  | "maskinvare"
-  | "programvare"
-  | "tilgang"
-  | "telefoni"
-  | "deploy"
-  | "annet";
+export type Locale = "nb" | "en";
 
-export interface Ticket {
+export type CharacterId =
+  | "nora"
+  | "aksel"
+  | "mira"
+  | "leo"
+  | "sage";
+
+export type BackgroundId =
+  | "kontor"
+  | "byggeplass"
+  | "klasserom"
+  | "butikk"
+  | "natur"
+  | "studio";
+
+export interface Character {
+  id: CharacterId;
+  name: string;
+  role: string;
+  emoji: string;
+  accent: string; // tailwind class fragment, e.g. "from-brand-400 to-brand-600"
+}
+
+export interface Background {
+  id: BackgroundId;
+  name: string;
+  description: string;
+  gradient: string;
+}
+
+export type VoiceId = "alva" | "bjorn" | "celina" | "dag";
+
+export interface Voice {
+  id: VoiceId;
+  label: string;
+  description: string;
+}
+
+export type StoryStatus = "kladd" | "klar" | "publisert";
+
+export interface SceneConfig {
+  characterId: CharacterId | null;
+  backgroundId: BackgroundId | null;
+  customBackground?: string; // data URL when uploaded (future use)
+}
+
+export interface ScriptConfig {
+  topic: string;
+  learningGoal: string;
+  openingLine: string;
+  voiceId: VoiceId | null;
+}
+
+export interface AnimateConfig {
+  gesture: "vink" | "pek" | "nikk" | "tenker" | "ingen";
+  expression: "glad" | "noytral" | "bekymret" | "overrasket";
+  speed: "rolig" | "normal" | "rask";
+}
+
+export interface Story {
   id: string;
-  nummer: number;
-  tittel: string;
-  beskrivelse: string;
-  status: TicketStatus;
-  prioritet: Priority;
-  kategori: TicketCategory;
-  rapportertAv: string;
-  tildelt?: string;
-  enhet?: string; // Enhet/avdeling i Oslobygg
-  lokasjon?: string;
-  opprettet: string; // ISO
-  oppdatert: string; // ISO
-  kommentarer: TicketComment[];
-  knyttetRessursId?: string; // inventarobjekt
-  sla?: string; // ISO frist
+  title: string;
+  description: string;
+  status: StoryStatus;
+  locale: Locale;
+  createdAt: string; // ISO
+  updatedAt: string; // ISO
+  scene: SceneConfig;
+  script: ScriptConfig;
+  animate: AnimateConfig;
 }
 
-export interface TicketComment {
+export interface User {
   id: string;
-  forfatter: string;
-  tekst: string;
-  tidspunkt: string;
+  email: string;
+  name: string;
 }
 
-export type AssetStatus = "i-bruk" | "lager" | "service" | "kassert" | "tapt";
-export type AssetType =
-  | "laptop"
-  | "skjerm"
-  | "telefon"
-  | "nettbrett"
-  | "skriver"
-  | "switch"
-  | "ruter"
-  | "ap"
-  | "tilbehor"
-  | "annet";
+export const CHARACTERS: Character[] = [
+  {
+    id: "nora",
+    name: "Nora",
+    role: "Veileder",
+    emoji: "🧑‍🏫",
+    accent: "from-brand-400 to-brand-600",
+  },
+  {
+    id: "aksel",
+    name: "Aksel",
+    role: "Verneombud",
+    emoji: "👷",
+    accent: "from-amber-400 to-orange-500",
+  },
+  {
+    id: "mira",
+    name: "Mira",
+    role: "Kundebehandler",
+    emoji: "🧑‍💼",
+    accent: "from-mint-400 to-mint-600",
+  },
+  {
+    id: "leo",
+    name: "Leo",
+    role: "Lærling",
+    emoji: "🧑‍🎓",
+    accent: "from-sky-400 to-blue-600",
+  },
+  {
+    id: "sage",
+    name: "Sage",
+    role: "AI-mentor",
+    emoji: "🤖",
+    accent: "from-fuchsia-400 to-pink-600",
+  },
+];
 
-export interface Asset {
-  id: string;
-  strekkode: string; // EAN/Code128/QR-innhold
-  navn: string;
-  type: AssetType;
-  produsent?: string;
-  modell?: string;
-  serienummer?: string;
-  mac?: string;
-  ip?: string;
-  status: AssetStatus;
-  tildeltAnsattId?: string;
-  lokasjon?: string;
-  innkjopt?: string;
-  garantiTil?: string;
-  notater?: string;
-  opprettet: string;
-  oppdatert: string;
-}
+export const BACKGROUNDS: Background[] = [
+  {
+    id: "kontor",
+    name: "Åpent kontorlandskap",
+    description: "Moderne kontor med skrivebord og store vinduer",
+    gradient: "from-slate-200 via-slate-100 to-white",
+  },
+  {
+    id: "byggeplass",
+    name: "Byggeplass",
+    description: "Utendørs byggeplass med kraner og containere",
+    gradient: "from-amber-200 via-orange-100 to-yellow-50",
+  },
+  {
+    id: "klasserom",
+    name: "Klasserom",
+    description: "Lyst klasserom med tavle og pulter",
+    gradient: "from-emerald-100 via-mint-50 to-white",
+  },
+  {
+    id: "butikk",
+    name: "Butikk",
+    description: "Servicedisk med kunder i bakgrunnen",
+    gradient: "from-rose-100 via-pink-50 to-white",
+  },
+  {
+    id: "natur",
+    name: "Natur",
+    description: "Skogsti med tre og dempet lys",
+    gradient: "from-mint-200 via-mint-50 to-emerald-50",
+  },
+  {
+    id: "studio",
+    name: "Nøytralt studio",
+    description: "Rent studio uten distraksjoner",
+    gradient: "from-brand-100 via-white to-slate-50",
+  },
+];
 
-export interface Employee {
-  id: string;
-  navn: string;
-  epost: string;
-  telefon?: string;
-  enhet?: string;
-  rolle?: string;
-  ansattnummer?: string;
-}
-
-export interface KbArticle {
-  id: string;
-  tittel: string;
-  kategori: string;
-  innhold: string; // markdown-aktig tekst
-  oppdatert: string;
-  tags: string[];
-}
-
-export interface Settings {
-  vercelToken?: string;
-  vercelTeamId?: string;
-  organisasjon: string;
-  varsleEpost?: string;
-}
+export const VOICES: Voice[] = [
+  { id: "alva", label: "Alva", description: "Varm, rolig kvinnelig stemme" },
+  { id: "bjorn", label: "Bjørn", description: "Trygg, tydelig mannlig stemme" },
+  { id: "celina", label: "Celina", description: "Lys, energisk fortellerstemme" },
+  { id: "dag", label: "Dag", description: "Dypt og autoritært" },
+];
